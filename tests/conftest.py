@@ -79,6 +79,7 @@ def app():
         LOGS_FOLDER = "test_logs"
         ALLOWED_ORIGINS = "*"
         ANALYSIS_TIMEOUT = 5
+        ALLOWED_EXTENSIONS = {"pdf", "docx", "docm", "xlsx", "xlsm"}
 
     flask_app = create_app(TestConfig)
     

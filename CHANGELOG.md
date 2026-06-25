@@ -2,6 +2,23 @@
 
 All notable changes to the **PDFScan** project are documented in this file.
 
+## [2.0.0] - 2026-06-25
+
+### Added
+- **Multi-Document Analysis Dispatcher**: Added capability to dynamically classify and route **PDF**, **DOCX**, **DOCM**, **XLSX**, **XLSM**, and **OLE/CFBF** documents.
+- **OLE Directory Entry Parser**: Custom CFBF stream enumerator identifying nested objects like `EncryptedPackage` / `EncryptionInfo` without using third-party libraries.
+- **ZIP Bomb Defense**: Aborts parsing if archive uncompressed size > 100MB, file count > 5000, or ratio > 100.
+- **VBA Macro Trigger Detection**: Identifies execution triggers (`AutoOpen`, `Workbook_Open`, etc.) inside macro binaries.
+- **DDE Attack Scanner**: DDE trigger parsing across XML properties and VBA codes.
+- **Embedded Active Content Scanner**: Identifies dangerous nested extensions (.exe, .js, .vbs) and double extensions.
+- **XML Parsing Hardening**: Enforces XML bounds (skips XML files > 5MB, halts after 1000 XMLs).
+- **Internal Timeout Protection**: Stops analysis after 10.0 seconds, returning partial findings.
+- **Schema Versioning & Statistics**: Unified version 2.0 response with files processed metrics.
+- **Expanded Test Coverage**: Added 37 new tests validating the dispatcher, OLE structures, XML limits, and backward compatibility.
+
+### Changed
+- **Config & Magic Bytes**: Allowed extensions list dynamically accepts `docx`, `docm`, `xlsx`, `xlsm` and checks ZIP/OLE headers.
+
 ## [1.1.0] - 2026-06-22
 
 ### Added

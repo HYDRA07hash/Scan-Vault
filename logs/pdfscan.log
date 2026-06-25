@@ -12,3 +12,120 @@
 2026-06-22 10:34:38,738 [INFO] werkzeug: 127.0.0.1 - - [22/Jun/2026 10:34:38] "GET / HTTP/1.1" 200 -
 2026-06-22 10:34:38,931 [INFO] werkzeug: 127.0.0.1 - - [22/Jun/2026 10:34:38] "[33mGET /favicon.ico HTTP/1.1[0m" 404 -
 2026-06-22 10:35:34,436 [INFO] werkzeug: 127.0.0.1 - - [22/Jun/2026 10:35:34] "POST /api/analyze HTTP/1.1" 200 -
+2026-06-25 09:49:01,536 [INFO] pdfscan_core: Structured logging initialized.
+2026-06-25 09:49:01,552 [INFO] pdfscan_core: Rate limiting initialized.
+2026-06-25 09:49:01,552 [INFO] pdfscan_core: CORS configuration set up with origins: ['http://localhost:5000', 'http://localhost:3000']
+2026-06-25 09:49:01,552 [INFO] pdfscan_core.cleanup: Starting cleanup of old files in uploads...
+2026-06-25 09:49:01,552 [INFO] pdfscan_core.cleanup: Uploads cleanup completed. Total files deleted: 0
+2026-06-25 09:49:01,568 [INFO] pdfscan_core: Application routes registered.
+2026-06-25 09:49:01,568 [INFO] werkzeug: [31m[1mWARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.[0m
+ * Running on all addresses (0.0.0.0)
+ * Running on http://127.0.0.1:5000
+ * Running on http://172.18.131.232:5000
+2026-06-25 09:49:01,568 [INFO] werkzeug: [33mPress CTRL+C to quit[0m
+2026-06-25 09:49:17,754 [INFO] werkzeug: 127.0.0.1 - - [25/Jun/2026 09:49:17] "GET / HTTP/1.1" 200 -
+2026-06-25 09:49:17,919 [INFO] werkzeug: 127.0.0.1 - - [25/Jun/2026 09:49:17] "[33mGET /favicon.ico HTTP/1.1[0m" 404 -
+2026-06-25 09:49:55,280 [INFO] werkzeug: 127.0.0.1 - - [25/Jun/2026 09:49:55] "POST /api/analyze HTTP/1.1" 200 -
+2026-06-25 09:50:53,784 [INFO] pdfscan_core: Structured logging initialized.
+2026-06-25 09:50:53,784 [INFO] pdfscan_core: Rate limiting initialized.
+2026-06-25 09:50:53,784 [INFO] pdfscan_core: CORS configuration set up with origins: ['http://localhost:5000', 'http://localhost:3000']
+2026-06-25 09:50:53,784 [INFO] pdfscan_core.cleanup: Starting cleanup of old files in uploads...
+2026-06-25 09:50:53,784 [INFO] pdfscan_core.cleanup: Uploads cleanup completed. Total files deleted: 0
+2026-06-25 09:50:53,794 [INFO] pdfscan_core: Application routes registered.
+2026-06-25 09:50:53,810 [INFO] werkzeug: [31m[1mWARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.[0m
+ * Running on all addresses (0.0.0.0)
+ * Running on http://127.0.0.1:5000
+ * Running on http://172.18.131.232:5000
+2026-06-25 09:50:53,810 [INFO] werkzeug: [33mPress CTRL+C to quit[0m
+2026-06-25 09:50:57,880 [INFO] werkzeug: 127.0.0.1 - - [25/Jun/2026 09:50:57] "GET / HTTP/1.1" 200 -
+2026-06-25 09:51:13,479 [INFO] werkzeug: 127.0.0.1 - - [25/Jun/2026 09:51:13] "POST /api/analyze HTTP/1.1" 200 -
+2026-06-25 09:51:22,837 [INFO] werkzeug: 127.0.0.1 - - [25/Jun/2026 09:51:22] "POST /api/analyze HTTP/1.1" 200 -
+2026-06-25 09:52:46,946 [INFO] pdfscan_core: Structured logging initialized.
+2026-06-25 09:52:46,946 [INFO] pdfscan_core: Rate limiting initialized.
+2026-06-25 09:52:46,946 [INFO] pdfscan_core: CORS configuration set up with origins: ['http://localhost:5000', 'http://localhost:3000']
+2026-06-25 09:52:46,948 [INFO] pdfscan_core.cleanup: Starting cleanup of old files in uploads...
+2026-06-25 09:52:46,948 [INFO] pdfscan_core.cleanup: Uploads cleanup completed. Total files deleted: 0
+2026-06-25 09:52:46,964 [INFO] pdfscan_core: Application routes registered.
+2026-06-25 09:52:46,981 [INFO] werkzeug: [31m[1mWARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.[0m
+ * Running on all addresses (0.0.0.0)
+ * Running on http://127.0.0.1:5000
+ * Running on http://172.18.131.232:5000
+2026-06-25 09:52:46,983 [INFO] werkzeug: [33mPress CTRL+C to quit[0m
+2026-06-25 09:53:12,842 [INFO] werkzeug: 127.0.0.1 - - [25/Jun/2026 09:53:12] "GET / HTTP/1.1" 200 -
+2026-06-25 09:53:12,941 [INFO] werkzeug: 127.0.0.1 - - [25/Jun/2026 09:53:12] "[33mGET /favicon.ico HTTP/1.1[0m" 404 -
+2026-06-25 09:53:40,676 [INFO] werkzeug: 127.0.0.1 - - [25/Jun/2026 09:53:40] "GET / HTTP/1.1" 200 -
+2026-06-25 09:54:04,130 [INFO] werkzeug: 127.0.0.1 - - [25/Jun/2026 09:54:04] "[31m[1mPOST /api/analyze HTTP/1.1[0m" 400 -
+2026-06-25 09:54:20,025 [INFO] werkzeug: 127.0.0.1 - - [25/Jun/2026 09:54:20] "[31m[1mPOST /api/analyze HTTP/1.1[0m" 400 -
+2026-06-25 09:54:39,560 [INFO] werkzeug: 127.0.0.1 - - [25/Jun/2026 09:54:39] "GET / HTTP/1.1" 200 -
+2026-06-25 09:54:55,036 [INFO] werkzeug: 127.0.0.1 - - [25/Jun/2026 09:54:55] "[31m[1mPOST /api/analyze HTTP/1.1[0m" 400 -
+2026-06-25 09:55:04,966 [INFO] werkzeug: 127.0.0.1 - - [25/Jun/2026 09:55:04] "[31m[1mPOST /api/analyze HTTP/1.1[0m" 400 -
+2026-06-25 09:56:53,306 [INFO] pdfscan_core: Structured logging initialized.
+2026-06-25 09:56:53,306 [INFO] pdfscan_core: Rate limiting initialized.
+2026-06-25 09:56:53,306 [INFO] pdfscan_core: CORS configuration set up with origins: ['http://localhost:5000', 'http://localhost:3000']
+2026-06-25 09:56:53,306 [INFO] pdfscan_core.cleanup: Starting cleanup of old files in uploads...
+2026-06-25 09:56:53,306 [INFO] pdfscan_core.cleanup: Uploads cleanup completed. Total files deleted: 0
+2026-06-25 09:56:53,322 [INFO] pdfscan_core: Application routes registered.
+2026-06-25 09:56:53,330 [INFO] werkzeug: [31m[1mWARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.[0m
+ * Running on all addresses (0.0.0.0)
+ * Running on http://127.0.0.1:5000
+ * Running on http://172.18.131.232:5000
+2026-06-25 09:56:53,330 [INFO] werkzeug: [33mPress CTRL+C to quit[0m
+2026-06-25 09:57:10,077 [INFO] werkzeug: 127.0.0.1 - - [25/Jun/2026 09:57:10] "GET / HTTP/1.1" 200 -
+2026-06-25 09:57:15,836 [INFO] werkzeug: 127.0.0.1 - - [25/Jun/2026 09:57:15] "POST /api/analyze HTTP/1.1" 200 -
+2026-06-25 09:57:38,686 [INFO] werkzeug: 127.0.0.1 - - [25/Jun/2026 09:57:38] "POST /api/analyze HTTP/1.1" 200 -
+2026-06-25 09:59:12,505 [INFO] werkzeug: 127.0.0.1 - - [25/Jun/2026 09:59:12] "POST /api/analyze HTTP/1.1" 200 -
+2026-06-25 10:04:38,576 [INFO] werkzeug: 127.0.0.1 - - [25/Jun/2026 10:04:38] "POST /api/analyze HTTP/1.1" 200 -
+2026-06-25 10:09:19,115 [INFO] werkzeug: 127.0.0.1 - - [25/Jun/2026 10:09:19] "POST /api/analyze HTTP/1.1" 200 -
+2026-06-25 10:09:43,643 [INFO] werkzeug: 127.0.0.1 - - [25/Jun/2026 10:09:43] "POST /api/analyze HTTP/1.1" 200 -
+2026-06-25 10:26:56,739 [INFO] pdfscan_core: Structured logging initialized.
+2026-06-25 10:26:56,739 [INFO] pdfscan_core: Rate limiting initialized.
+2026-06-25 10:26:56,739 [INFO] pdfscan_core: CORS configuration set up with origins: ['http://localhost:5000', 'http://localhost:3000']
+2026-06-25 10:26:56,739 [INFO] pdfscan_core.cleanup: Starting cleanup of old files in uploads...
+2026-06-25 10:26:56,739 [INFO] pdfscan_core.cleanup: Uploads cleanup completed. Total files deleted: 0
+2026-06-25 10:26:56,758 [INFO] pdfscan_core: Application routes registered.
+2026-06-25 10:26:56,770 [INFO] werkzeug: [31m[1mWARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.[0m
+ * Running on all addresses (0.0.0.0)
+ * Running on http://127.0.0.1:5000
+ * Running on http://172.18.131.232:5000
+2026-06-25 10:26:56,771 [INFO] werkzeug: [33mPress CTRL+C to quit[0m
+2026-06-25 10:27:10,302 [INFO] werkzeug: 127.0.0.1 - - [25/Jun/2026 10:27:10] "GET / HTTP/1.1" 200 -
+2026-06-25 10:27:16,060 [INFO] werkzeug: 127.0.0.1 - - [25/Jun/2026 10:27:16] "POST /api/analyze HTTP/1.1" 200 -
+2026-06-25 10:27:49,956 [INFO] werkzeug: 127.0.0.1 - - [25/Jun/2026 10:27:49] "POST /api/analyze HTTP/1.1" 200 -
+2026-06-25 10:30:52,006 [INFO] pdfscan_core: Structured logging initialized.
+2026-06-25 10:30:52,006 [INFO] pdfscan_core: Rate limiting initialized.
+2026-06-25 10:30:52,006 [INFO] pdfscan_core: CORS configuration set up with origins: ['http://localhost:5000', 'http://localhost:3000']
+2026-06-25 10:30:52,006 [INFO] pdfscan_core.cleanup: Starting cleanup of old files in uploads...
+2026-06-25 10:30:52,006 [INFO] pdfscan_core.cleanup: Uploads cleanup completed. Total files deleted: 0
+2026-06-25 10:30:52,024 [INFO] pdfscan_core: Application routes registered.
+2026-06-25 10:30:52,037 [INFO] werkzeug: [31m[1mWARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.[0m
+ * Running on all addresses (0.0.0.0)
+ * Running on http://127.0.0.1:5000
+ * Running on http://172.18.131.232:5000
+2026-06-25 10:30:52,037 [INFO] werkzeug: [33mPress CTRL+C to quit[0m
+2026-06-25 10:30:56,508 [INFO] werkzeug: 127.0.0.1 - - [25/Jun/2026 10:30:56] "GET / HTTP/1.1" 200 -
+2026-06-25 10:30:57,238 [INFO] werkzeug: 127.0.0.1 - - [25/Jun/2026 10:30:57] "GET / HTTP/1.1" 200 -
+2026-06-25 10:30:57,393 [INFO] werkzeug: 127.0.0.1 - - [25/Jun/2026 10:30:57] "GET / HTTP/1.1" 200 -
+2026-06-25 10:30:57,523 [INFO] werkzeug: 127.0.0.1 - - [25/Jun/2026 10:30:57] "GET / HTTP/1.1" 200 -
+2026-06-25 10:30:57,644 [INFO] werkzeug: 127.0.0.1 - - [25/Jun/2026 10:30:57] "GET / HTTP/1.1" 200 -
+2026-06-25 10:30:57,798 [INFO] werkzeug: 127.0.0.1 - - [25/Jun/2026 10:30:57] "GET / HTTP/1.1" 200 -
+2026-06-25 10:30:58,011 [INFO] werkzeug: 127.0.0.1 - - [25/Jun/2026 10:30:58] "GET / HTTP/1.1" 200 -
+2026-06-25 10:31:08,116 [INFO] werkzeug: 127.0.0.1 - - [25/Jun/2026 10:31:08] "POST /api/analyze HTTP/1.1" 200 -
+2026-06-25 10:31:32,763 [INFO] werkzeug: 127.0.0.1 - - [25/Jun/2026 10:31:32] "POST /api/analyze HTTP/1.1" 200 -
+2026-06-25 10:31:55,777 [INFO] werkzeug: 127.0.0.1 - - [25/Jun/2026 10:31:55] "POST /api/analyze HTTP/1.1" 200 -
+2026-06-25 10:33:15,807 [INFO] werkzeug: 127.0.0.1 - - [25/Jun/2026 10:33:15] "GET / HTTP/1.1" 200 -
+2026-06-25 10:33:19,847 [INFO] werkzeug: 127.0.0.1 - - [25/Jun/2026 10:33:19] "POST /api/analyze HTTP/1.1" 200 -
+2026-06-25 11:04:38,968 [INFO] pdfscan_core: Structured logging initialized.
+2026-06-25 11:04:38,968 [INFO] pdfscan_core: Rate limiting initialized.
+2026-06-25 11:04:38,968 [INFO] pdfscan_core: CORS configuration set up with origins: ['http://localhost:5000', 'http://localhost:3000']
+2026-06-25 11:04:38,968 [INFO] pdfscan_core.cleanup: Starting cleanup of old files in uploads...
+2026-06-25 11:04:38,968 [INFO] pdfscan_core.cleanup: Uploads cleanup completed. Total files deleted: 0
+2026-06-25 11:04:38,984 [INFO] pdfscan_core: Application routes registered.
+2026-06-25 11:04:38,991 [INFO] werkzeug: [31m[1mWARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.[0m
+ * Running on all addresses (0.0.0.0)
+ * Running on http://127.0.0.1:5000
+ * Running on http://172.18.131.232:5000
+2026-06-25 11:04:38,991 [INFO] werkzeug: [33mPress CTRL+C to quit[0m
+2026-06-25 11:04:44,577 [INFO] werkzeug: 127.0.0.1 - - [25/Jun/2026 11:04:44] "GET / HTTP/1.1" 200 -
+2026-06-25 11:04:56,075 [INFO] werkzeug: 127.0.0.1 - - [25/Jun/2026 11:04:56] "POST /api/analyze HTTP/1.1" 200 -
+2026-06-25 11:05:11,885 [INFO] werkzeug: 127.0.0.1 - - [25/Jun/2026 11:05:11] "[31m[1mPOST /api/analyze HTTP/1.1[0m" 400 -
+2026-06-25 11:05:20,795 [INFO] werkzeug: 127.0.0.1 - - [25/Jun/2026 11:05:20] "POST /api/analyze HTTP/1.1" 200 -

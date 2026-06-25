@@ -45,3 +45,31 @@ def test_extract_iocs_classification():
     assert warn_url["risk"] == "warn"
     assert info_url["risk"] == "info"
     assert danger_url["risk"] == "danger"
+
+def test_extract_iocs_false_positives():
+    """
+    GIVEN academic/benign URLs with substrings containing generic keywords like 'bot' and 'rat'
+    WHEN extract_iocs runs
+    THEN verify they are classified as info, while actual standalone keywords are flagged as danger.
+    """
+    raw_data = (
+        b"Visit https://www.qut.edu.au/courses/master-of-advanced-robotics-and-artificial-intelligence?international\n"
+        b"Visit https://gradprograms.mines.edu/program/robotics/\n"
+        b"Visit https://bulletin.vcu.edu/graduate/school-engineering/engineering-ms-concentration-environmental-sustainable-engineering/#degreerequirementstext\n"
+        b"Visit https://www.strath.ac.uk/courses/postgraduatetaught/advancedcomputersciencewithcybersecurityjanuarystart/\n"
+        b"Visit https://attacker-server.com/payload/bot.exe\n"
+    )
+    urls, _, _ = extract_iocs(raw_data, [])
+    
+    qut_url = next(u for u in urls if "qut.edu.au" in u["url"])
+    mines_url = next(u for u in urls if "mines.edu" in u["url"])
+    vcu_url = next(u for u in urls if "vcu.edu" in u["url"])
+    strath_url = next(u for u in urls if "strath.ac.uk" in u["url"])
+    evil_url = next(u for u in urls if "attacker-server.com" in u["url"])
+    
+    assert qut_url["risk"] == "info"
+    assert mines_url["risk"] == "info"
+    assert vcu_url["risk"] == "info"
+    assert strath_url["risk"] == "info"
+    assert evil_url["risk"] == "danger"
+

@@ -46,16 +46,22 @@ def extract_iocs(raw: bytes, streams: list[bytes]) -> tuple[list[dict], list[str
 
     # Classify URL risk
     classified_urls = []
-    suspicious_keywords = [
-        "malware", "payload", "shell", "drop", "exploit", "hack",
-        "phish", "c2", "cmd", "bot", "rat", "trojan"
-    ]
+    suspicious_substrings = ["malware", "payload", "exploit", "phish", "trojan"]
+    suspicious_words = ["bot", "rat", "c2", "cmd", "shell", "drop", "hack"]
+    
+    # Compile word boundary patterns once
+    word_patterns = [re.compile(rf"\b{kw}\b", re.IGNORECASE) for kw in suspicious_words]
     
     # Cap at 20 URLs to avoid flooding the response
     for url in urls[:20]:
         risk = "info"
         low_url = url.lower()
-        if any(kw in low_url for kw in suspicious_keywords):
+        
+        # Match if any specific substring is present, or if any common keyword is a standalone word
+        has_suspicious_substring = any(sub in low_url for sub in suspicious_substrings)
+        has_suspicious_word = any(pattern.search(low_url) for pattern in word_patterns)
+        
+        if has_suspicious_substring or has_suspicious_word:
             risk = "danger"
         elif not url.startswith("https"):
             risk = "warn"

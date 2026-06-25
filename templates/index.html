@@ -3,23 +3,23 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>PDFScan — PDF Malware Analysis Toolkit</title>
+<title>ScanVault — Unified Document Security Scanner</title>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
 <style>
   :root {
-    --bg: #0d1117; --surface: #161b22; --surface2: #21262d;
-    --border: #30363d; --text: #e6edf3; --muted: #8b949e;
-    --accent: #3fb950; --danger: #f85149; --warn: #d29922;
-    --info: #58a6ff; --purple: #bc8cff; --orange: #f0883e;
+    --bg: #080c14; --surface: #0f172a; --surface2: #1e293b;
+    --border: #334155; --text: #e6edf3; --muted: #8b949e;
+    --accent: #14b8a6; --danger: #f85149; --warn: #d29922;
+    --info: #0ea5e9; --purple: #0077b6; --orange: #f0883e;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body { background: var(--bg); color: var(--text); font-family: -apple-system, 'Segoe UI', sans-serif; font-size: 13px; min-height: 100vh; }
 
   /* HEADER */
   .header { background: var(--surface); border-bottom: 1px solid var(--border); padding: 0 24px; display: flex; align-items: center; height: 52px; gap: 16px; position: sticky; top: 0; z-index: 100; }
-  .logo { display: flex; align-items: center; gap: 10px; font-size: 17px; font-weight: 700; text-decoration: none; color: var(--text); }
-  .logo-icon { width: 30px; height: 30px; background: var(--danger); border-radius: 7px; display: flex; align-items: center; justify-content: center; font-size: 14px; color: #fff; flex-shrink: 0; }
-  .logo span { color: var(--danger); }
+  .logo { display: flex; align-items: center; gap: 10px; font-size: 19px; font-weight: 800; letter-spacing: -0.015em; text-decoration: none; color: var(--text); }
+  .logo-icon { width: 30px; height: 30px; background: var(--info); border-radius: 7px; display: flex; align-items: center; justify-content: center; font-size: 14px; color: #fff; flex-shrink: 0; }
+  .logo span { color: var(--accent); }
   .header-right { margin-left: auto; display: flex; align-items: center; gap: 12px; font-size: 11px; color: var(--muted); }
   .status-dot { width: 7px; height: 7px; background: var(--accent); border-radius: 50%; display: inline-block; margin-right: 5px; animation: pulse 2s infinite; }
   @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.4} }
@@ -37,12 +37,35 @@
   .page.active { display: block; }
 
   /* UPLOAD */
-  .upload-zone { border: 2px dashed var(--border); border-radius: 12px; padding: 52px 20px; text-align: center; cursor: pointer; transition: border-color .2s, background .2s; background: var(--surface); margin-bottom: 16px; }
-  .upload-zone:hover, .upload-zone.drag { border-color: var(--info); background: rgba(88,166,255,.05); }
-  .upload-icon { font-size: 44px; color: var(--danger); margin-bottom: 12px; }
-  .upload-title { font-size: 16px; font-weight: 600; margin-bottom: 6px; }
+  .upload-zone {
+    border: 2px dashed var(--border);
+    border-radius: 12px;
+    padding: 52px 20px;
+    text-align: center;
+    cursor: pointer;
+    transition: border-color .25s ease, background .25s ease, box-shadow .25s ease, transform .25s ease;
+    background: linear-gradient(135deg, var(--surface), rgba(20, 184, 166, 0.03));
+    margin-bottom: 16px;
+    box-shadow: 0 4px 24px rgba(0, 0, 0, 0.3);
+    position: relative;
+    overflow: hidden;
+  }
+  .upload-zone::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0; height: 3px;
+    background: linear-gradient(90deg, var(--info), var(--accent));
+  }
+  .upload-zone:hover, .upload-zone.drag {
+    border-color: var(--accent);
+    background: linear-gradient(135deg, var(--surface), rgba(20, 184, 166, 0.07));
+    box-shadow: 0 6px 30px rgba(20, 184, 166, 0.15);
+    transform: translateY(-1px);
+  }
+  .upload-icon { font-size: 44px; color: var(--accent); margin-bottom: 12px; }
+  .upload-title { font-size: 19px; font-weight: 700; letter-spacing: -0.01em; margin-bottom: 8px; color: var(--text); }
   .upload-sub { color: var(--muted); font-size: 12px; }
-  .upload-btn { display: inline-flex; align-items: center; gap: 8px; margin-top: 16px; background: var(--info); color: #000; font-weight: 600; padding: 10px 22px; border-radius: 7px; cursor: pointer; font-size: 13px; border: none; }
+  .upload-btn { display: inline-flex; align-items: center; gap: 8px; margin-top: 16px; background: var(--accent); color: #000; font-weight: 600; padding: 10px 22px; border-radius: 7px; cursor: pointer; font-size: 13px; border: none; }
   .upload-btn:hover { opacity: .85; }
 
   /* PROGRESS */
@@ -55,7 +78,7 @@
   .prog-step.running { color: var(--warn); }
   .step-icon { width: 16px; text-align: center; }
   .prog-bar-wrap { background: var(--border); border-radius: 4px; height: 4px; margin-top: 14px; overflow: hidden; }
-  .prog-bar { height: 4px; background: var(--info); border-radius: 4px; width: 0%; transition: width .4s ease; }
+  .prog-bar { height: 4px; background: var(--accent); border-radius: 4px; width: 0%; transition: width .4s ease; }
   @keyframes spin { to { transform: rotate(360deg); } }
   .spinning { animation: spin .8s linear infinite; display: inline-block; }
 
@@ -70,7 +93,7 @@
   .verdict-banner { border-radius: 10px; padding: 18px 22px; display: flex; align-items: center; gap: 20px; margin-bottom: 16px; border: 1px solid; flex-wrap: wrap; gap: 16px; }
   .verdict-banner.malicious { background: rgba(248,81,73,.1); border-color: var(--danger); }
   .verdict-banner.suspicious { background: rgba(210,153,34,.08); border-color: var(--warn); }
-  .verdict-banner.clean { background: rgba(63,185,80,.08); border-color: var(--accent); }
+  .verdict-banner.clean { background: rgba(20, 184, 166, 0.08); border-color: var(--accent); }
   .verdict-banner.none { background: var(--surface); border-color: var(--border); }
   .verdict-score { font-size: 36px; font-weight: 700; }
   .verdict-score.malicious { color: var(--danger); }
@@ -89,8 +112,8 @@
   .badge { display: inline-flex; align-items: center; gap: 4px; font-size: 10px; font-weight: 600; padding: 2px 9px; border-radius: 100px; }
   .badge.danger { background: rgba(248,81,73,.15); color: var(--danger); border: 1px solid rgba(248,81,73,.3); }
   .badge.warn { background: rgba(210,153,34,.12); color: var(--warn); border: 1px solid rgba(210,153,34,.3); }
-  .badge.good { background: rgba(63,185,80,.1); color: var(--accent); border: 1px solid rgba(63,185,80,.25); }
-  .badge.info { background: rgba(88,166,255,.1); color: var(--info); border: 1px solid rgba(88,166,255,.25); }
+  .badge.good { background: rgba(20, 184, 166, 0.10); color: var(--accent); border: 1px solid rgba(20, 184, 166, 0.25); }
+  .badge.info { background: rgba(14, 165, 233, 0.1); color: var(--info); border: 1px solid rgba(14, 165, 233, 0.25); }
   .badge.neutral { background: var(--surface2); color: var(--muted); border: 1px solid var(--border); }
 
   /* META ROWS */
@@ -181,12 +204,12 @@
 <div class="header">
   <a class="logo" href="#">
     <div class="logo-icon"><i class="fa-solid fa-shield-halved"></i></div>
-    PDF<span>Scan</span>
+    Scan<span>Vault</span>
   </a>
-  <span style="color:var(--muted);font-size:12px">PDF Malware Analysis Toolkit</span>
+  <span style="color:var(--muted);font-size:12px">Static Analysis for Every File Type</span>
   <div class="header-right">
     <span><span class="status-dot"></span>Engine Online</span>
-    <span>v1.0.0</span>
+    <span>v2.0.0</span>
   </div>
 </div>
 
@@ -208,17 +231,17 @@
     ondragover="event.preventDefault();this.classList.add('drag')"
     ondragleave="this.classList.remove('drag')"
     ondrop="handleDrop(event)">
-    <div class="upload-icon"><i class="fa-solid fa-file-pdf"></i></div>
-    <div class="upload-title">Drop a PDF file here or click to browse</div>
-    <div class="upload-sub">Analyzed server-side with static analysis engines &nbsp;·&nbsp; Max 10 MB</div>
+    <div class="upload-icon"><i class="fa-solid fa-file-shield"></i></div>
+    <div class="upload-title">Drop a file here or click to browse</div>
+    <div class="upload-sub">Supports PDF, DOCX, XLSX, EXE, ZIP and more &nbsp;·&nbsp; Max 10 MB &nbsp;·&nbsp; Static Security Analyzer</div>
     <button class="upload-btn" onclick="event.stopPropagation();document.getElementById('fileInput').click()">
-      <i class="fa-solid fa-magnifying-glass"></i> Choose PDF to Analyze
+      <i class="fa-solid fa-magnifying-glass"></i> Choose File to Analyze
     </button>
-    <input type="file" id="fileInput" accept=".pdf" style="display:none" onchange="uploadFile(this.files[0])">
+    <input type="file" id="fileInput" accept="*/*" style="display:none" onchange="uploadFile(this.files[0])">
   </div>
 
   <div class="scan-progress" id="scanProgress">
-    <div class="progress-title"><i class="fa-solid fa-radar" style="margin-right:6px"></i>Analyzing PDF — please wait...</div>
+    <div class="progress-title"><i class="fa-solid fa-radar" style="margin-right:6px"></i>Analyzing Document — please wait...</div>
     <div class="progress-steps" id="progSteps"></div>
     <div class="prog-bar-wrap"><div class="prog-bar" id="progBar"></div></div>
   </div>
@@ -226,18 +249,25 @@
   <div class="card" style="margin-top:8px">
     <div class="card-title"><i class="fa-solid fa-circle-question"></i> About this tool</div>
     <div style="font-size:12px;color:var(--muted);line-height:1.8">
-      PDFScan performs <strong style="color:var(--text)">static analysis</strong> on uploaded PDF files without executing them.
-      It extracts metadata, enumerates objects, detects suspicious JavaScript, finds embedded IOCs (URLs, IPs),
+      ScanVault performs <strong style="color:var(--text)">static analysis</strong> on uploaded files without executing them.
+      It extracts metadata, scans structures and relationship nodes, detects suspicious scripts/macros, extracts embedded IOCs (URLs, IPs),
       checks for known exploit signatures, and generates a structured security report — all the techniques used by
       real SOC analysts and incident responders.
     </div>
-    <div style="display:flex;gap:16px;margin-top:12px;flex-wrap:wrap">
-      <span class="badge info"><i class="fa-solid fa-check"></i> Metadata extraction</span>
-      <span class="badge info"><i class="fa-solid fa-check"></i> JavaScript analysis</span>
-      <span class="badge info"><i class="fa-solid fa-check"></i> IOC detection</span>
-      <span class="badge info"><i class="fa-solid fa-check"></i> Exploit signatures</span>
-      <span class="badge info"><i class="fa-solid fa-check"></i> Risk scoring</span>
-      <span class="badge info"><i class="fa-solid fa-check"></i> Report generation</span>
+    
+    <div class="grid2" style="margin-top:16px">
+      <div class="card" style="border: 1px solid var(--border); background: var(--surface2)">
+        <div class="card-title" style="margin-bottom:8px; color: var(--accent)"><i class="fa-solid fa-cubes"></i> Multi-Format Support</div>
+        <div style="font-size:11px;color:var(--muted);line-height:1.6">
+          Analyse PDFs, Word docs, spreadsheets, executables, archives, and more under a unified static inspection pipeline.
+        </div>
+      </div>
+      <div class="card" style="border: 1px solid var(--border); background: var(--surface2)">
+        <div class="card-title" style="margin-bottom:8px; color: var(--info)"><i class="fa-solid fa-shield-halved"></i> Threat Indicators</div>
+        <div style="font-size:11px;color:var(--muted);line-height:1.6">
+          Inspect metadata, embedded macros, relation endpoints, and YARA signatures safely without runtime execution.
+        </div>
+      </div>
     </div>
   </div>
 </div>
@@ -248,7 +278,7 @@
     <div>
       <div class="verdict-score" id="verdictScore" style="color:var(--muted)">--</div>
       <div class="verdict-label" id="verdictLabel">No file analyzed</div>
-      <div class="verdict-sub" id="verdictSub">Upload a PDF file to begin</div>
+      <div class="verdict-sub" id="verdictSub">Upload a document to begin</div>
     </div>
     <div class="engines-row">
       <div class="eng-stat"><div class="eng-count red" id="engDet">--</div><div>Detections</div></div>
@@ -300,12 +330,12 @@
 <!-- OBJECTS -->
 <div class="page" id="page-objects">
   <div class="card" style="margin-bottom:12px">
-    <div class="card-title"><i class="fa-solid fa-cubes"></i> PDF object inventory</div>
+    <div class="card-title"><i class="fa-solid fa-cubes"></i> Document Structure & Segment Inventory</div>
     <div class="obj-grid" id="objGrid"><div class="no-data">No data</div></div>
   </div>
   <div class="card" style="margin-bottom:12px">
-    <div class="card-title"><i class="fa-brands fa-js" style="color:var(--warn)"></i> Extracted JavaScript</div>
-    <div id="jsContent"><div class="no-data">No JavaScript found</div></div>
+    <div class="card-title"><i class="fa-solid fa-scroll" style="color:var(--warn)"></i> Extracted Macros & Active Scripts</div>
+    <div id="jsContent"><div class="no-data">No JavaScript or Macros found</div></div>
   </div>
   <div class="card">
     <div class="card-title"><i class="fa-solid fa-mask" style="color:var(--orange)"></i> Obfuscation patterns</div>
@@ -336,8 +366,8 @@
 <!-- REPORT -->
 <div class="page" id="page-report">
   <div class="report-header">
-    <div class="report-h1"><i class="fa-solid fa-file-shield" style="color:var(--info);margin-right:8px"></i>Malware Analysis Report</div>
-    <div class="report-sub" id="reportMeta">No analysis performed yet — upload a PDF to generate a report</div>
+    <div class="report-h1"><i class="fa-solid fa-file-shield" style="color:var(--info);margin-right:8px"></i>Document Security Report</div>
+    <div class="report-sub" id="reportMeta">No analysis performed yet — upload a document to generate a report</div>
   </div>
   <div class="grid2">
     <div class="card">
@@ -368,13 +398,13 @@
 let analysisData = null;
 
 const SCAN_STEPS = [
-  'Loading and validating PDF format',
+  'Loading and validating document structure',
   'Computing file hashes (MD5, SHA1, SHA256)',
   'Extracting document metadata',
-  'Enumerating PDF objects and streams',
+  'Enumerating archive entries and segments',
   'Scanning for suspicious keywords',
   'Extracting and decompressing streams',
-  'Detecting JavaScript and obfuscation',
+  'Detecting macros and active script obfuscation',
   'Extracting IOCs (URLs, IPs, emails)',
   'Checking exploit signature database',
   'Running risk scoring engine',
@@ -399,8 +429,9 @@ function handleDrop(e) {
   e.preventDefault();
   document.getElementById('dropzone').classList.remove('drag');
   const f = e.dataTransfer.files[0];
-  if (f && f.name.toLowerCase().endsWith('.pdf')) uploadFile(f);
-  else showToast('Please drop a PDF file');
+  if (f) {
+    uploadFile(f);
+  }
 }
 
 function fmtSize(b) {
@@ -452,7 +483,7 @@ function uploadFile(file) {
       }
       setTimeout(() => {
         prog.classList.remove('active');
-        if (data.error) { showToast('Error: ' + data.error); return; }
+        if (data.error || data.parse_error) { showToast('Error: ' + (data.error || data.parse_error)); return; }
         analysisData = data;
         populateResults(data);
         showTab('summary');
@@ -513,7 +544,7 @@ function populateResults(d) {
     {k:'MD5', v:d.md5, c:''},
     {k:'SHA-1', v:d.sha1, c:''},
     {k:'SHA-256', v:d.sha256.slice(0,32)+'...', c:''},
-    {k:'PDF version', v:d.metadata.PDFVersion||'Unknown', c:''},
+    {k:'Format / Version', v:d.metadata.PDFVersion||'Unknown', c:''},
     {k:'Pages', v:d.metadata.Pages||'Unknown', c:''},
     {k:'Analyzed', v:new Date(d.analyzed_at).toLocaleString(), c:''},
   ].map(r=>`<div class="meta-row"><span class="meta-key">${r.k}</span><span class="meta-val ${r.c}" title="${r.v}">${r.v}</span></div>`).join('');
@@ -545,7 +576,7 @@ function populateResults(d) {
   const jsEl = document.getElementById('jsContent');
   jsEl.innerHTML = d.javascript.length
     ? d.javascript.map((js,i)=>`<div style="font-size:11px;color:var(--muted);margin-bottom:4px">Block ${i+1}:</div><div class="js-block">${escHtml(js)}</div>`).join('')
-    : '<div class="no-data"><i class="fa-solid fa-check" style="color:var(--accent);margin-right:6px"></i>No JavaScript found</div>';
+    : '<div class="no-data"><i class="fa-solid fa-check" style="color:var(--accent);margin-right:6px"></i>No JavaScript or VBA Macro script found</div>';
 
   // OBFUSCATION
   const obEl = document.getElementById('obfuscationList');
@@ -623,8 +654,8 @@ function exportTxt() {
   const d = analysisData;
   const lines = [
     '='.repeat(70),
-    'PDF MALWARE ANALYSIS REPORT',
-    'Generated by PDFScan v1.0.0',
+    'SCANVAULT DOCUMENT SECURITY ANALYSIS REPORT',
+    'Generated by ScanVault v2.0.0',
     '='.repeat(70),
     '',
     'FILE INFORMATION',
@@ -653,7 +684,7 @@ function exportTxt() {
     '-'.repeat(40),
     d.keywords.length ? d.keywords.join(', ') : 'None',
     '',
-    'JAVASCRIPT BLOCKS',
+    'EXTRACTED MACROS / ACTIVE SCRIPTS',
     '-'.repeat(40),
     ...(d.javascript.length ? d.javascript.map((js,i)=>`-- Block ${i+1} --\n${js}\n`) : ['None found']),
     '',
@@ -686,7 +717,7 @@ function exportTxt() {
   const blob = new Blob([lines.join('\n')], {type:'text/plain'});
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
-  a.download = d.filename.replace('.pdf','') + '_analysis_report.txt';
+  a.download = d.filename.replace(/\.[^/.]+$/, "") + '_analysis_report.txt';
   a.click();
   showToast('Report exported!');
 }
@@ -696,7 +727,7 @@ function exportJson() {
   const blob = new Blob([JSON.stringify(analysisData, null, 2)], {type:'application/json'});
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
-  a.download = analysisData.filename.replace('.pdf','') + '_analysis.json';
+  a.download = analysisData.filename.replace(/\.[^/.]+$/, "") + '_analysis.json';
   a.click();
   showToast('JSON exported!');
 }

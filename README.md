@@ -1,33 +1,61 @@
-# PDFScan — PDF Malware Analysis Toolkit
+# ScanVault — Multi-Document Malware Analysis Toolkit
 
-A full-stack web application for static analysis of PDF files, built for SOC analysts, incident responders, and cybersecurity students. Inspired by VirusTotal's UI/UX design.
+A full-stack web application for static analysis of **PDF**, **DOCX**, **DOCM**, **XLSX**, **XLSM**, and **OLE/CFBF** files, built for SOC analysts, incident responders, and cybersecurity students. Inspired by VirusTotal's UI/UX design.
 
 ---
 
 ## Features
 
-- **Real static analysis** — no sandbox execution needed
-- **Shannon Entropy Analysis** [NEW] — calculates Shannon entropy on PDF streams to detect encrypted or packed payloads.
-- **Hex Stream Decoding** [NEW] — decodes `/ASCIIHexDecode` (or `/AHx`) stream filters to inspect hidden scripts/content.
-- **Xref Anomaly Detection** [NEW] — parses PDF cross-reference tables to flag multiple xref sections (indicates incremental update injections) and out-of-bounds object offsets.
-- **PDF Linearization Check** [NEW] — scans the first 1KB of the file for the `/Linearized` fast web view marker.
-- **Zip-Bomb Protection** [NEW] — enforces a 5MB decompression limit on all stream extraction tasks using `zlib.decompressobj()`.
-- **Pre-disk Magic Byte Verification** [NEW] — rejects files that do not start with `b'%PDF-'` before saving to disk.
-- **Path Traversal Protection** [NEW] — sanitizes `/api/report/<filename>` arguments, rejecting `..`, `/`, `\` and non-JSON targets.
-- **Rate Limiting** [NEW] — caps analyze uploads to 10 per minute per IP address.
-- **Metadata extraction** — author, creator, dates, PDF version, page count (fixed to prevent counting `/Pages` catalog node elements)
-- **Object enumeration** — counts all PDF objects, streams, embedded files, JavaScript blocks, and image XObjects
-- **Keyword detection** — scans for 30+ suspicious PDF keywords (`/JavaScript`, `/OpenAction`, `/EmbeddedFile`, etc.)
-- **JavaScript extraction** — extracts and displays JS code from PDF streams
-- **Obfuscation detection** — detects `eval()`, `unescape()`, `atob()`, hex encoding, heap spray patterns
-- **IOC extraction** — ReDoS-safe regex extraction of URLs, IP addresses, email addresses
-- **Exploit signatures** — checks against CVE-2008-2992, CVE-2009-1492, CVE-2009-4324, CVE-2010-0188, heap spray patterns
-- **9 detection engines** — PDFID, pdf-parser, obfuscation scan, exploit scanner, IOC scanner, metadata check, structure check, entropy analyzer [NEW], heuristic engine
-- **Risk scoring** — 0–100 score with factor breakdown (CLEAN / SUSPICIOUS / MALICIOUS)
-- **Report listing history** [NEW] — paginated report history sorting saved JSON reports
-- **Uptime & Uploader Health** [NEW] — reports server uptime and free space remaining on both reports and uploads directories
-- **Report generation** — export `.txt` or `.json` reports
-- **Hash computation** — MD5, SHA-1, SHA-256
+- **Real static analysis** — no sandbox execution needed.
+- **Future-Proof Document Dispatcher** — parses magic bytes and ZIP index maps to classify files into PDF, DOCX, DOCM, XLSX, XLSM, and OLE.
+- **OLE CFBF Directory Parser** — custom binary directories parser extracting UTF-16LE entry names. Accurately flags `encrypted: True` if `EncryptedPackage`/`EncryptionInfo` are found, preventing incorrect classifications.
+- **ZIP Bomb Defense** — flags and aborts files if uncompressed size > 100MB, file count > 5000, or ratio > 100.
+- **VBA Macro Auto-Execution Scan** — identifies triggers executing macros immediately on document load (`AutoOpen`, `Workbook_Open`, etc.) and adds a heavy +25 risk points.
+- **DDE Execution Detections** — scans XML resources and macros for DDE attack markers (`DDEAUTO`, command shells).
+- **Embedded Active Content & Archives** — scans OLE/ZIP sub-files for scripts, executables, double extensions (e.g. `invoice.pdf.exe`), and nested archives without recursively unzipping.
+- **Resource Limit Hardening** — skips XML files > 5MB, halts after 1000 XMLs, and enforces a 10MB macro string cap, explicitly returning truncation reasons.
+- **Internal Timeout Protection** — halts analysis after 10 seconds, returning partial findings safely with a `"timeout"` truncation flag.
+- **API Schema Versioning** — returns `"schema_version": "2.0"` for all documents.
+- **Analysis Statistics** — counts files processed, XML parsed, embedded objects, and macro streams.
+- **Shannon Entropy Analysis** — calculates Shannon entropy on PDF streams, macro bins, and OLE streams.
+- **Rate Limiting** — caps analyze uploads to 10 per minute per IP address.
+- **Metadata extraction** — harvests properties (creator, modified users, company, timestamps) in a namespace-aware XML reader.
+- **IOC extraction** — ReDoS-safe extraction of URLs, IP addresses, and email addresses with word-boundary checks protecting against false alarms on academic links.
+- **Risk scoring & Verdicts** — 0–100 score mapped to deterministic verdicts (`Low`, `Medium`, `High`, `Critical`).
+- **Report listing history** — paginated report history sorting saved JSON reports.
+- **Uptime & Uploader Health** — reports server uptime and free space remaining on both reports and uploads directories.
+- **Hash computation** — MD5, SHA-1, SHA-256 for all processed formats.
+
+---
+
+## System Architecture & Pipeline Flow
+
+ScanVault implements a non-executing, secure static analysis pipeline with limit enforcement and execution timeout tracking:
+
+```mermaid
+graph TD
+    A[User Uploads File] --> B[routes.py: API Endpoint]
+    B --> C{validate_magic_bytes}
+    C -- Fails --> D[Return HTTP 400 Error]
+    C -- Passes --> E[dispatcher.py: run_full_analysis]
+    E --> F{detect_document_type}
+    
+    F -- PDF --> G[pdf.py: Sequential Analyzer]
+    F -- OLE / ZIP Office --> H[office.py: Zip & OLE Analyzer]
+    F -- UNKNOWN --> I[Return HTTP 400 Unsupported Format]
+    
+    G --> J{Timeout Check < 10s}
+    H --> J
+    
+    J -- Exceeded --> K[Truncate Results & Add 'timeout' flag]
+    J -- Safe --> L[Extract Hashes, Metadata, Relations, Macros, & IOCs]
+    
+    K --> M[scoring.py: Combined Verdict Mapping]
+    L --> M
+    
+    M --> N[Save JSON report to storage]
+    N --> O[Return JSON response 2.0 to UI]
+```
 
 ---
 
@@ -44,7 +72,7 @@ pdfscan/
 ├── .env.example                # Example environment template
 ├── CHANGELOG.md                # Detailed list of improvements
 ├── templates/
-│   └── index.html              # Full frontend UI
+│   └── index.html              # Full frontend UI (ScanVault Theme)
 ├── pdfscan_core/               # Modular application core package
 │   ├── __init__.py             # Flask App Factory (create_app())
 │   ├── config.py               # Env configuration loader
@@ -52,15 +80,22 @@ pdfscan/
 │   ├── utils.py                # File validation/hashes helpers
 │   ├── routes.py               # Flask routes blueprint
 │   ├── cleanup.py              # Startup uploads cleanup task
-│   └── analyzer/               # PDF static analysis pipeline
-│       ├── __init__.py         # run_full_analysis() pipeline entrypoint
+│   └── analyzer/               # PDF & Office static analysis pipeline
+│       ├── __init__.py         # Dispatcher & internal timeout orchestrator
+│       ├── hashes.py           # Shared hash utility (MD5, SHA1, SHA256)
 │       ├── entropy.py          # Shannon entropy calculations
-│       ├── metadata.py         # Metadata, page counts, linearization
-│       ├── objects.py          # Object count, hex decoding, zip-bomb cap
-│       ├── xref.py             # Xref table anomalies
-│       ├── iocs.py             # IOC regex extractors
-│       ├── signatures.py       # Keywords, CVEs, obfuscation JS checks
-│       └── scoring.py          # Risk scoring, mitigations, engines verdicts
+│       ├── metadata.py         # PDF metadata, page counts, linearization
+│       ├── objects.py          # PDF object count, hex decoding, zip-bomb cap
+│       ├── xref.py             # PDF Xref table anomalies
+│       ├── iocs.py             # PDF IOC regex extractors
+│       ├── signatures.py       # PDF Keywords, CVEs, obfuscation JS checks
+│       ├── scoring.py          # PDF Risk scoring and verdict logic
+│       ├── office.py           # Office main analyzer & zip bomb checks
+│       ├── office_metadata.py  # Office core/app metadata reader
+│       ├── office_relationships.py # Office relationship & template injection parser
+│       ├── office_macros.py    # Office VBA extractor, triggers, signatures
+│       ├── office_iocs.py      # Office IOC scanner & XML parsing limits
+│       └── office_entropy.py   # Office embedded objects entropy analyzer
 └── tests/                      # Pytest unit and integration tests
 ```
 
@@ -104,7 +139,7 @@ python app.py
 
 ## Running Tests
 
-Verify application security controls and parsing pipelines using `pytest`:
+Verify application controls and parsing pipelines using `pytest`:
 
 ```bash
 # Run all tests
@@ -123,8 +158,8 @@ pytest -v
 docker-compose up --build
 
 # Or with plain Docker:
-docker build -t pdfscan .
-docker run -p 5000:5000 pdfscan
+docker build -t scanvault .
+docker run -p 5000:5000 scanvault
 
 # Open http://localhost:5000
 ```
@@ -136,46 +171,56 @@ docker run -p 5000:5000 pdfscan
 | Method | Endpoint | Description |
 |--------|----------|-------------|
 | `GET`  | `/` | Main web UI |
-| `POST` | `/api/analyze` | Upload and analyze a PDF |
+| `POST` | `/api/analyze` | Upload and analyze a document |
 | `GET`  | `/api/reports` | Get a paginated list of saved JSON reports |
 | `GET`  | `/api/report/<filename>` | Serves a specific JSON report |
 | `GET`  | `/api/health` | Health check (uptime, disk usage details) |
 
 ### POST /api/analyze
 
-**Request:** `multipart/form-data` with field `file` containing the PDF.
+**Request:** `multipart/form-data` with field `file` containing the document.
 
 **Response (JSON):**
 ```json
 {
-  "filename": "sample.pdf",
-  "filesize": 284672,
-  "md5": "a3f8c9b2...",
-  "sha1": "...",
-  "sha256": "...",
-  "analyzed_at": "2026-06-22T10:15:00",
-  "metadata": { 
-     "Author": "...", 
-     "Creator": "...", 
-     "Pages": 3, 
-     "PDFVersion": "1.4",
-     "Linearized": false 
+  "document_type": "DOCM",
+  "schema_version": "2.0",
+  "hashes": {
+    "md5": "a3f8c9b2...",
+    "sha1": "...",
+    "sha256": "..."
   },
-  "objects": { "total": 47, "js": 3, "streams": 12, "images": 2, ... },
-  "keywords": ["/JavaScript", "/OpenAction"],
-  "javascript": ["eval(...)"],
-  "urls": [{ "url": "http://...", "risk": "danger" }],
-  "ips": ["185.220.101.47"],
-  "emails": [],
-  "exploits": [{ "cve": "CVE-2010-0188", "desc": "...", "cvss": "9.3", "severity": "CRITICAL" }],
-  "obfuscation": ["eval()", "unescape()"],
-  "detections": [{ "engine": "PDFID", "verdict": "...", "flag": "danger" }],
-  "risk_score": 87,
-  "severity": "MALICIOUS",
-  "risk_factors": [{ "name": "JavaScript blocks", "points": 24, "level": "high" }],
-  "mitigation": ["Quarantine the file immediately", "..."],
-  "entropy_findings": [{"stream_index": 0, "entropy": 7.85}],
-  "xref_anomalies": ["Multiple xref sections detected (possible incremental update injection)"]
+  "metadata": {
+    "author": "Attacker",
+    "last_modified_by": "Modified User",
+    "created": "2026-06-25T09:00:00Z",
+    "modified": "2026-06-25T09:10:00Z",
+    "application": "Microsoft Office Word",
+    "company": "Company Name",
+    "title": "Document Title",
+    "subject": "Forensic Subject"
+  },
+  "iocs": {
+    "urls": [{"url": "http://malicious.org/payload", "risk": "danger"}],
+    "ips": ["192.168.1.1"],
+    "emails": ["support@attacker.org"]
+  },
+  "signature_matches": ["powershell -enc", "WScript.Shell"],
+  "auto_execution_triggers": ["Document_Open"],
+  "embedded_archives": ["subfile.zip"],
+  "suspicious_embedded_filenames": ["payload.exe"],
+  "dde_indicators": ["DDEAUTO"],
+  "high_entropy_objects": [{"name": "payload.exe", "entropy": 7.85}],
+  "analysis_truncated": false,
+  "truncation_reason": [],
+  "risk_score": 75,
+  "verdict": "High",
+  "analysis_stats": {
+    "files_processed": 42,
+    "xml_files_processed": 12,
+    "embedded_objects": 2,
+    "macro_streams": 1
+  }
 }
 ```
 

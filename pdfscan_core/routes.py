@@ -42,11 +42,12 @@ def analyze():
 
         # Validate file extension
         if not allowed_file(file.filename, current_app.config["ALLOWED_EXTENSIONS"]):
-            return jsonify({"error": "Only PDF files are allowed"}), 400
+            allowed_str = ", ".join(sorted(list(current_app.config["ALLOWED_EXTENSIONS"])))
+            return jsonify({"error": f"Unsupported file extension. Allowed formats: {allowed_str}"}), 400
 
         # Validate magic bytes BEFORE saving to disk
         if not validate_magic_bytes(file):
-            return jsonify({"error": "Invalid file format: Not a valid PDF document."}), 400
+            return jsonify({"error": "Invalid file format: Magic bytes check failed."}), 400
 
         # Save file to uploads folder with secure filename
         filename = secure_filename(file.filename)
@@ -66,6 +67,10 @@ def analyze():
             except concurrent.futures.TimeoutError:
                 current_app.logger.error("Analysis timed out for file: %s", filename)
                 return jsonify({"error": "Analysis timed out. The file may be too complex or malformed."}), 504
+
+        # Handle standardized parse errors safely
+        if "parse_error" in result:
+            return jsonify(result), 400
 
         # Save generated report to reports directory
         report_name = f"{timestamp}_{filename}.json"

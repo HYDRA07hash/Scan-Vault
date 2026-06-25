@@ -16,18 +16,22 @@ def allowed_file(filename: str, allowed_extensions: set[str]) -> bool:
 
 def validate_magic_bytes(file_stream: BinaryIO) -> bool:
     """
-    Verify that the uploaded file begins with the standard PDF magic signature.
-    Reads the first 5 bytes of the stream and seeks back to 0.
+    Verify that the uploaded file begins with a supported magic signature:
+    - PDF: b"%PDF"
+    - ZIP (DOCX/DOCM/XLSX/XLSM): b"PK\x03\x04"
+    - OLE/CFBF: b"\xd0\xcf\x11\xe0"
+    
+    Reads the first 4 bytes of the stream and seeks back to 0.
     
     Args:
         file_stream: A file-like stream object representing the uploaded file.
         
     Returns:
-        True if the file starts with b'%PDF-', False otherwise.
+        True if the file matches any supported signature, False otherwise.
     """
-    header = file_stream.read(5)
+    header = file_stream.read(4)
     file_stream.seek(0)
-    return header == b"%PDF-"
+    return header in (b"%PDF", b"PK\x03\x04", b"\xd0\xcf\x11\xe0")
 
 def compute_hashes(filepath: str) -> tuple[str, str, str]:
     """
